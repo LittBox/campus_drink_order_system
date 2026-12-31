@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test'
+
+test('真实后端：25元订单、撤销、查询、看板销量增量', async ({page,request}) => {
+  const origin=process.env.VITE_BACKEND_TARGET!
+  const initial=await (await request.get(`${origin}/api/order/cart`)).json()
+  expect(initial.data.items).toHaveLength(0)
+  expect(initial.data.canUndo).toBe(false)
+  const before=await (await request.get(`${origin}/api/dashboard/stats`)).json()
+  const milkBefore=before.drinkSales.find((s:{drinkName:string;sales:number})=>s.drinkName==='原味奶茶')?.sales
+  expect(typeof milkBefore).toBe('number')
+  await page.goto('/')
+  await page.getByRole('button',{name:'进入顾客点单'}).click()
+  await expect(page.getByRole('radio',{name:/原味奶茶/})).toBeChecked()
+  await page.getByRole('checkbox',{name:/珍珠/}).check()
+  await page.getByRole('checkbox',{name:/椰果/}).check()
+  for(let i=1;i<=2;i++){
+    await page.getByRole('button',{name:'加入一杯'}).click()
+    await expect(page.getByTestId('cup-count')).toHaveText(String(i))
+  }
+  const amount=page.getByTestId('actual-paid').first()
+  await expect(amount).toHaveText('¥27.00')
+  await page.getByRole('radio',{name:'满25减5'}).check()
+  await expect(amount).toHaveText('¥25.00')
+  await page.getByRole('button',{name:'移除'}).last().click()
+  await expect(amount).toHaveText('¥15.00')
+  await page.getByRole('button',{name:'撤销上一步'}).click()
+  await expect(amount).toHaveText('¥25.00')
+  await page.reload()
+  await expect(amount).toHaveText('¥25.00')
+  await page.getByRole('button',{name:'确认下单'}).click()
+  await expect(page.getByTestId('receipt')).toContainText('¥25.00')
+  const id=await page.getByTestId('order-id').innerText()
+  await expect(page.getByTestId('cup-count')).toHaveText('0')
+  await expect(page.getByRole('radio',{name:'整单九折'})).toBeChecked()
+  await page.getByRole('button',{name:'查询订单'}).click()
+  await expect(page.getByTestId('receipt')).toContainText('¥25.00')
+  await page.getByRole('link',{name:'店内看板'}).click()
+  await expect(page.getByTestId('pending')).toContainText('珍珠、椰果')
+  const after=await (await request.get(`${origin}/api/dashboard/stats`)).json()
+  expect(after.pendingOrderItems.filter((x:{orderNo:number})=>String(x.orderNo)===id)).toHaveLength(2)
+  expect(after.drinkSales.find((s:{drinkName:string;sales:number})=>s.drinkName==='原味奶茶').sales).toBe(milkBefore+2)
+  expect(after.pendingOrderItems).toHaveLength(before.pendingOrderItems.length+2)
+})
