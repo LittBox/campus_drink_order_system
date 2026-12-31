@@ -1,0 +1,77 @@
+server:
+  # 服务监听地址，默认仅允许本机访问
+  address: "${TEA_HOST:127.0.0.1}"
+
+  # 后端端口，可通过 TEA_PORT 修改
+  port: ${TEA_PORT:8080}
+
+  servlet:
+    # 后端接口的统一前缀
+    context-path: /api
+
+    session:
+      cookie:
+        # 保存会话标识的 Cookie 名称
+        name: APPSESSION
+
+        # 仅在同站请求中携带会话 Cookie
+        same-site: strict
+
+      # 会话连续空闲 2 小时后失效
+      timeout: 2h
+
+spring:
+  datasource:
+    # MySQL 连接地址，通过环境变量设置
+    # 示例：jdbc:mysql://localhost:3306/example_db
+    url: "${TEA_DB_URL}"
+
+    # 数据库用户名，通过环境变量设置
+    username: "${TEA_DB_USER}"
+
+    # 数据库密码，通过环境变量设置
+    password: "${TEA_DB_PASSWORD}"
+
+    # 用于连接 MySQL 的 JDBC 驱动
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  flyway:
+    # 启动时自动执行待应用的数据库迁移
+    enabled: true
+
+    # 迁移脚本存放在 src/main/resources/db/migration
+    locations: classpath:db/migration
+
+    # 对已有表但无迁移记录的数据库，关闭自动建立迁移基线的功能
+    baseline-on-migrate: false
+
+    # 执行迁移前，校验脚本与已有迁移记录是否一致
+    validate-on-migrate: true
+
+  servlet:
+    multipart:
+      # 单个上传文件的大小上限
+      max-file-size: 2MB
+
+      # 单次上传请求的总大小上限，包含全部文件和表单数据
+      max-request-size: 3MB
+
+mybatis-plus:
+  configuration:
+    # 自动将数据库列名映射为 Java 属性名，例如 order_id 对应 orderId
+    map-underscore-to-camel-case: true
+
+springdoc:
+  api-docs:
+    # OpenAPI 接口描述文档路径，完整路径为 /api/doc
+    path: /doc
+
+  swagger-ui:
+    # 接口文档页面入口，完整路径为 /api/swagger-ui.html
+    path: /swagger-ui.html
+
+    # 接口分组按名称排序
+    tags-sorter: alpha
+
+    # 分组内的接口按 HTTP 方法排序，如 GET、POST
+    operations-sorter: method
