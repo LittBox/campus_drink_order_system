@@ -11,6 +11,9 @@ import java.math.BigDecimal;
 @Data
 @TableName("order_items")
 public class OrderItem {
+    private Long drinkId;
+    private String category;
+    private String image;
 
     //自增主键
     @TableId(value = "id", type = IdType.AUTO) 

@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Result<String>> handleBusinessException(BusinessException e) {
-        log.error("业务异常：{}", e.getMessage());
+        log.warn("业务异常：{}", e.getMessage());
         HttpStatus status = e.getCode() == 401 ? HttpStatus.UNAUTHORIZED
                 : e.getCode() == 403 ? HttpStatus.FORBIDDEN
                         : e.getCode() == 404 ? HttpStatus.NOT_FOUND
@@ -38,7 +38,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Result<String>> handleIllegalArgumentException(IllegalArgumentException e) {
-        log.error("参数异常：{}", e.getMessage());
+        log.warn("参数异常：{}", e.getMessage());
         return ResponseEntity.badRequest().body(Result.error(400, e.getMessage()));
     }
 

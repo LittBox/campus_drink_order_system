@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 @Data
 @TableName("drinks")
 public class Drink {
+    private String image;
 
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;

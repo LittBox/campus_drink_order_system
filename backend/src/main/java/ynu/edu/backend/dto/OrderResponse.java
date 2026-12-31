@@ -14,6 +14,7 @@ import ynu.edu.backend.entity.OrderItem;
  */
 @Data
 public class OrderResponse {
+    private String stage;
 
     /** 订单号，直接使用订单主键 ID */
     private Long orderNo;

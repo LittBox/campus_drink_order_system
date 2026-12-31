@@ -39,6 +39,7 @@ public interface CartService {
      * @return 更新后的购物车信息
      */
     CartResponse undoLastOperation();
+    CartResponse redoLastOperation();
 
     /**
      * 计算购物车原价合计

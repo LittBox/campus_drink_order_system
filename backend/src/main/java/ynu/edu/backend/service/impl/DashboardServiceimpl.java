@@ -1,5 +1,7 @@
 package ynu.edu.backend.service.impl;
 
+import ynu.edu.backend.store.OrderExpiry;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
 
@@ -59,9 +61,13 @@ public class DashboardServiceimpl implements DashboardService {
     @Override
     public List<PendingOrderItem> getPendingOrders() {
 
-        // 1. 查询所有已确认订单，最新订单优先
+        // 1. 仅查询今日待制作订单
+        var today = OrderExpiry.today();
         List<Order> orders = orderMapper.selectList(
                 new LambdaQueryWrapper<Order>()
+                        .eq(Order::getStage,"PENDING")
+                        .ge(Order::getCreatedAt, today.atStartOfDay())
+                        .lt(Order::getCreatedAt, today.plusDays(1).atStartOfDay())
                         .orderByDesc(Order::getCreatedAt)
                         .orderByDesc(Order::getId)
         );

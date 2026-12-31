@@ -13,11 +13,10 @@ public class BackendApplication {
 	 * @author xiangyu zeng
 	 */
 	public static void main(String[] args) {
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Shanghai"));
 		SpringApplication.run(BackendApplication.class, args);
 		System.out.println("========================================");
 		System.out.println("🎉 Spring Boot 4 饮品订单系统后端启动成功！");
-		System.out.println("📖 API文档：http://localhost:8080/api/doc");
-		System.out.println("🧪 测试接口：http://localhost:8080/api/test/hello");
 		System.out.println("========================================");
 	}
 

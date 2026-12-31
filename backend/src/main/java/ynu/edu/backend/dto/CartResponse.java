@@ -11,6 +11,8 @@ import lombok.Data;
  */
 @Data
 public class CartResponse {
+    private boolean canRedo;
+    private String revision;
 
     /**
      * 购物车饮品明细列表，每个 CartItem 代表一杯饮品

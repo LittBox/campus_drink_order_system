@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("orders")
 public class Order {
+    private String stage;
 
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;

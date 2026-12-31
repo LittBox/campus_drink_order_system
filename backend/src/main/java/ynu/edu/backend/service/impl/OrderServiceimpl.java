@@ -1,5 +1,7 @@
 package ynu.edu.backend.service.impl;
 
+import ynu.edu.backend.store.OrderExpiry;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,7 @@ import ynu.edu.backend.service.OrderService;
 @Service
 public class OrderServiceimpl implements OrderService {
 
+    private final ynu.edu.backend.store.CheckoutPolicy checkout;
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
     private final CartService cartService;
@@ -47,6 +50,7 @@ public class OrderServiceimpl implements OrderService {
      * 构造器注入
      */
     public OrderServiceimpl(
+            ynu.edu.backend.store.CheckoutPolicy checkout,
             OrderMapper orderMapper,
             OrderItemMapper orderItemMapper,
             CartService cartService,
@@ -54,6 +58,7 @@ public class OrderServiceimpl implements OrderService {
             ObjectMapper objectMapper,
             PromotionMapper promotionMapper) {
 
+        this.checkout=checkout;
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.cartService = cartService;
@@ -96,6 +101,7 @@ public class OrderServiceimpl implements OrderService {
                     // 3.1 保存订单主信息
                     Order order = new Order();
 
+                    order.setStage("PENDING");
                     order.setCreatedAt(LocalDateTime.now());
                     order.setPromotionName(cart.getPromotionName());
                     order.setPromotionType(promotion.getType());
@@ -116,6 +122,7 @@ public class OrderServiceimpl implements OrderService {
 
                         OrderItem orderItem = new OrderItem();
 
+                        checkout.verifyAndSnapshot(cartItem,orderItem);
                         orderItem.setOrderId(order.getId());
                         orderItem.setLineNo(cartItem.getLineNo());
                         orderItem.setDrinkName(cartItem.getDrinkName());
@@ -138,6 +145,7 @@ public class OrderServiceimpl implements OrderService {
                 });
 
             } catch (RuntimeException e) {
+                if(e instanceof IllegalArgumentException) throw e;
 
                 // 事务自动回滚，购物车及撤销历史保持不变
                 throw new IllegalStateException(
@@ -218,6 +226,7 @@ public class OrderServiceimpl implements OrderService {
 
         OrderResponse response = new OrderResponse();
 
+        response.setStage(OrderExpiry.effectiveStage(order, OrderExpiry.today()));
         response.setOrderNo(order.getId());
         response.setCreatedAt(order.getCreatedAt());
         response.setPromotionName(order.getPromotionName());
